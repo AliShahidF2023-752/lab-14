@@ -19,8 +19,8 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowRight } from "lucide-react";
 
 const formSchema = z.object({
-  a: z.coerce.number(),
-  b: z.coerce.number(),
+  num1: z.coerce.number(),
+  num2: z.coerce.number(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -34,8 +34,8 @@ export function SumFunctionForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      a: 5,
-      b: 10,
+      num1: -50,
+      num2: 100,
     },
   });
 
@@ -48,11 +48,15 @@ export function SumFunctionForm() {
     const url = new URL(
       "https://faas-blr1-8177d592.doserverless.co/api/v1/web/fn-efde7da4-9cf7-4aad-9f2f-8d5afd503964/default/sum-function"
     );
-    url.searchParams.append("a", String(values.a));
-    url.searchParams.append("b", String(values.b));
 
     try {
-      const res = await fetch(url.toString());
+      const res = await fetch(url.toString(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
+      });
       const data = await res.json();
       setTimestamp(new Date());
 
@@ -74,7 +78,7 @@ export function SumFunctionForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               control={form.control}
-              name="a"
+              name="num1"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Number 1</FormLabel>
@@ -87,7 +91,7 @@ export function SumFunctionForm() {
             />
             <FormField
               control={form.control}
-              name="b"
+              name="num2"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Number 2</FormLabel>
